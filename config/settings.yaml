@@ -1,0 +1,70 @@
+# Application settings template. Values are documented placeholders only.
+# Secrets belong in .env, never here or in version control.
+
+app:
+  name: bull-bear-ai
+  environment: development   # development | testing | production
+  debug: false
+  timezone: Asia/Kolkata
+
+database:
+  # Connection string is supplied via DATABASE_URL in .env.
+  driver: postgresql
+  pool_size: 5               # TODO: tune for production
+  echo_sql: false
+
+paths:
+  data_dir: ./data
+  raw_dir: ./data/raw
+  interim_dir: ./data/interim
+  processed_dir: ./data/processed
+  external_dir: ./data/external
+
+ingestion:
+  request_timeout_seconds: 30
+  max_retries: 3
+  user_agent: bull-bear-ai/0.0.1   # TODO: identify the application honestly
+  providers:
+    nse_integrated:
+      enabled: false         # adapter not implemented yet
+      base_url: null         # set locally if required
+    nse_legacy:
+      enabled: false         # adapter not implemented yet
+      base_url: null
+    sec_edgar:
+      enabled: false         # future expansion; not implemented yet
+      base_url: null
+
+normalization:
+  # Never collapse distinct period semantics into a single generic value.
+  preserve_original_facts: true
+  period_semantics_policy: unverified_until_validated
+  statements:
+    - standalone
+    - consolidated
+
+validation:
+  reconcile_before_analysis: true
+  conflict_policy: preserve_and_flag   # never silently overwrite
+  min_confidence_for_research: 0.8     # TODO: define confidence scale
+
+agents:
+  enabled: false             # agents are placeholders
+  evidence_required: true
+  roles:
+    bull: placeholder
+    bear: placeholder
+    judge: placeholder
+
+simulation:
+  enabled: false             # forecasting is planned
+  lookahead_bias_check: true
+
+api:
+  host: 127.0.0.1
+  port: 8000
+  prefix: /api/v1
+
+dashboard:
+  host: 127.0.0.1
+  port: 8501

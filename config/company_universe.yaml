@@ -1,0 +1,15 @@
+# Watchlist schema template.
+# Intentionally empty: no fake or example company records are shipped.
+# Add real identifiers only after verifying them against the source provider.
+
+universe:
+  version: 1
+  country: IN
+  exchange: NSE
+  companies: []   # e.g. - symbol: VERIFIED_SYMBOL; name: Verified Name; identifiers: {}
+
+# Identifier fields planned for future entries:
+#   symbol: exchange ticker
+#   isin:  Indian Security Identification Number
+#   legal_name: name as it appears in filings
+#   sedol/cik: reserved for future US coverage
