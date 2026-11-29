@@ -94,7 +94,7 @@ OBSERVE → INGEST → NORMALIZE → VALIDATE → ANALYZE → DEBATE → JUDGE �
 
 The diagram above is a **presentation export**. For exploration:
 
-- **Interactive:** [`architecture-diagram.html`](docs/architecture/architecture-diagram.html) — drag to pan, scroll to zoom, no external dependencies.
+- **Interactive:** [`architecture-diagram.html`](docs/architecture/architecture-diagram.html) — renders the **actual Mermaid flowchart** from the `.mmd` source, with drag-to-pan, scroll-to-zoom, and a toggle to the presentation poster view. Fully offline; no external dependencies.
 - **Editable:** [`architecture-diagram.mmd`](docs/architecture/architecture-diagram.mmd) — Mermaid source with 11 subgraphs and color-coded statuses.
 - **Vector:** [`architecture-overview.svg`](docs/architecture/architecture-overview.svg) — 1920×1080 SVG for documentation.
 - **Deep dive:** [`system-architecture.md`](docs/architecture/system-architecture.md).

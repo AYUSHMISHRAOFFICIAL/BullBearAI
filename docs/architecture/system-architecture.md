@@ -385,7 +385,7 @@ they are integrated in the current scaffold.
 ## 15. Related files
 
 - [`architecture-diagram.mmd`](architecture-diagram.mmd) — editable Mermaid source.
-- [`architecture-diagram.html`](architecture-diagram.html) — standalone interactive view with zoom/pan.
+- [`architecture-diagram.html`](architecture-diagram.html) — standalone offline HTML that renders the actual Mermaid flowchart with zoom/pan and a presentation-poster toggle.
 - [`architecture-overview.svg`](architecture-overview.svg) — vector export for documentation.
 - [`architecture-overview.png`](architecture-overview.png) — high-resolution 16:9 raster export for presentations.
 - [`data-pipeline.md`](data-pipeline.md), [`financial-data-model.md`](financial-data-model.md),
