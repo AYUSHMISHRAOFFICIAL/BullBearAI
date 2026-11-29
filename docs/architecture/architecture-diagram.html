@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bull vs Bear AI — Interactive System Architecture</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#050D19; color:#E6EDF6;
+    font-family: 'Segoe UI', Inter, Arial, sans-serif; overflow:hidden; }
+  header { height:56px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 18px; border-bottom:1px solid #1D3552; background:#081527; }
+  header h1 { margin:0; font-size:15px; letter-spacing:.4px; }
+  header p { margin:0; color:#9FB0C6; font-size:11px; }
+  #toolbar { display:flex; gap:8px; align-items:center; }
+  button { background:#102338; color:#DCEEFF; border:1px solid #2E527C; border-radius:7px;
+    padding:6px 12px; font-size:11px; cursor:pointer; }
+  button:hover { border-color:#38BDF8; color:#fff; }
+  #viewport { position:absolute; inset:56px 0 0 0; overflow:hidden; cursor:grab;
+    background:radial-gradient(circle at 50% 20%, #0C1D31 0%, #050D19 70%); }
+  #viewport.dragging { cursor:grabbing; }
+  #canvas { position:absolute; top:0; left:0; transform-origin:0 0; will-change:transform; }
+  #canvas svg { display:block; box-shadow:0 24px 80px rgba(0,0,0,.55); border-radius:14px; }
+  #hint { position:absolute; right:16px; bottom:14px; font-size:10px; color:#8497AF;
+    background:rgba(5,13,25,.82); border:1px solid #1D3552; border-radius:8px; padding:7px 10px; }
+  #scale { font-variant-numeric:tabular-nums; color:#38BDF8; min-width:44px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>BULL VS BEAR AI · SYSTEM ARCHITECTURE</h1><p>Interactive view · drag to pan · scroll to zoom</p></div>
+  <div id="toolbar">
+    <button id="out" title="Zoom out">−</button>
+    <span id="scale">100%</span>
+    <button id="in" title="Zoom in">+</button>
+    <button id="fit">Fit</button>
+  </div>
+</header>
+<div id="viewport"><div id="canvas">
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Bull vs Bear AI system architecture">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#050D19"/><stop offset="55%" stop-color="#071422"/><stop offset="100%" stop-color="#0A1020"/>
+</linearGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="#17304A" stroke-width="0.5" opacity="0.35"/>
+</pattern>
+<filter id="agentGlow" x="-20%" y="-20%" width="140%" height="140%">
+  <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#38BDF8"/></marker>
+<marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#34D399"/></marker>
+<marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#A78BFA"/></marker>
+<marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#F87171"/></marker>
+<marker id="arrowGrey" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#94A3B8"/></marker>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<rect width="1920" height="1080" fill="url(#grid)"/>
+<text x="48" y="30" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#38BDF8" font-weight="700" text-anchor="start" opacity="1.0">BULL VS BEAR AI  ·  SYSTEM ARCHITECTURE v1.0</text>
+<text x="48" y="66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="27" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">Two Perspectives. One Evidence-Driven Verdict.</text>
+<text x="48" y="88" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">Agentic Financial Research &amp; Intelligence Platform  |  Architecture demonstration — not an implemented platform</text>
+<rect x="1420" y="24" width="104" height="22" rx="11.0" ry="11.0" fill="#0E3B35" stroke="#34D399" stroke-width="1" opacity="1.0"/><text x="1472.0" y="38.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">PROTOTYPED</text>
+<rect x="1534" y="24" width="100" height="22" rx="11.0" ry="11.0" fill="#102A47" stroke="#38BDF8" stroke-width="1" opacity="1.0"/><text x="1584.0" y="38.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">IN DEVELOPMENT</text>
+<rect x="1644" y="24" width="88" height="22" rx="11.0" ry="11.0" fill="#162334" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/><text x="1688.0" y="38.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" fill="#7C8DA6" font-weight="700" text-anchor="middle" opacity="1.0">PLANNED</text>
+<text x="1872" y="40" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#9FB0C6" font-weight="600" text-anchor="end" opacity="1.0">India First · US-Ready</text>
+<rect x="48" y="106" width="1824" height="48" rx="12" ry="12" fill="#0A1B2C" stroke="#1D3552" stroke-width="1" opacity="1.0"/>
+<rect x="66" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#38BDF8" stroke-width="1" opacity="1.0"/>
+<text x="167.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">01  OBSERVE</text>
+<path d="M270 130 H278" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="282" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#38BDF8" stroke-width="1" opacity="1.0"/>
+<text x="383.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">02  INGEST</text>
+<path d="M486 130 H494" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="498" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#34D399" stroke-width="1" opacity="1.0"/>
+<text x="599.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">03  NORMALIZE</text>
+<path d="M702 130 H710" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="714" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#34D399" stroke-width="1" opacity="1.0"/>
+<text x="815.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">04  VALIDATE</text>
+<path d="M918 130 H926" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="930" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#38BDF8" stroke-width="1" opacity="1.0"/>
+<text x="1031.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">05  ANALYZE</text>
+<path d="M1134 130 H1142" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1146" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#A78BFA" stroke-width="1" opacity="1.0"/>
+<text x="1247.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#A78BFA" font-weight="700" text-anchor="middle" opacity="1.0">06  DEBATE</text>
+<path d="M1350 130 H1358" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1362" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#A78BFA" stroke-width="1" opacity="1.0"/>
+<text x="1463.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#A78BFA" font-weight="700" text-anchor="middle" opacity="1.0">07  JUDGE</text>
+<path d="M1566 130 H1574" fill="none" stroke="#7C8DA6" stroke-width="1.2" marker-end="url(#arrowGrey)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1578" y="115" width="202" height="30" rx="8" ry="8" fill="#102338" stroke="#34D399" stroke-width="1" opacity="1.0"/>
+<text x="1679.0" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">08  EXPLAIN</text>
+<rect x="48" y="170" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#1D3552" stroke-width="1.0" opacity="1.0"/><rect x="48" y="170" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><rect x="48" y="208" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><text x="64" y="198" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">01  FINANCIAL DATA SOURCES</text><rect x="376" y="182" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#34D399" stroke-width="1" opacity="1.0"/><text x="420.0" y="195.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">INDIA FIRST</text>
+<text x="64" y="232" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">Country-Specific Data Adapters  |  India First  |  US-Ready Architecture</text>
+<rect x="64" y="246" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#34D399" stroke-width="1.15" opacity="1.0"/><rect x="64" y="246" width="3" height="32" rx="1.5" ry="1.5" fill="#34D399" stroke="#34D399" stroke-width="0" opacity="1.0"/><text x="76" y="262" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">NSE Integrated Financial Filings</text><text x="76" y="276" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">XBRL / XML</text>
+<rect x="64" y="284" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#34D399" stroke-width="1.15" opacity="1.0"/><rect x="64" y="284" width="3" height="32" rx="1.5" ry="1.5" fill="#34D399" stroke="#34D399" stroke-width="0" opacity="1.0"/><text x="76" y="300" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">NSE Legacy Financial Results</text><text x="76" y="314" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">tabular disclosures</text>
+<rect x="64" y="322" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#34D399" stroke-width="1.15" opacity="1.0"/><rect x="64" y="322" width="3" height="32" rx="1.5" ry="1.5" fill="#34D399" stroke="#34D399" stroke-width="0" opacity="1.0"/><text x="76" y="338" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Corporate XBRL / XML Disclosures</text><text x="76" y="352" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">raw facts + contexts</text>
+<rect x="64" y="360" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="64" y="360" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="76" y="376" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Company Annual Reports</text><text x="76" y="390" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">narrative + statements</text>
+<rect x="64" y="398" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="64" y="398" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="76" y="414" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Company Quarterly Results</text><text x="76" y="428" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">flows + cumulative</text>
+<rect x="64" y="436" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="64" y="436" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="76" y="452" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">RBI Financial &amp; Economic Data</text><text x="76" y="466" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">macro context</text>
+<rect x="64" y="482" width="400" height="62" rx="8" ry="8" fill="#11192A" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="4 3" opacity="1.0"/>
+<text x="76" y="499" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#7C8DA6" font-weight="700" text-anchor="start" opacity="1.0">FUTURE MARKET EXPANSION · PLANNED</text>
+<rect x="76" y="506" width="180" height="28" rx="7" ry="7" fill="#162334" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="76" y="506" width="3" height="28" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="88" y="522" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">SEC EDGAR · United States</text><text x="88" y="536" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">separate adapter</text>
+<rect x="268" y="506" width="180" height="28" rx="7" ry="7" fill="#162334" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="268" y="506" width="3" height="28" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="280" y="522" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">International Providers</text><text x="280" y="536" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">separate adapter</text>
+<rect x="528" y="170" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#1D3552" stroke-width="1.0" opacity="1.0"/><rect x="528" y="170" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><rect x="528" y="208" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><text x="544" y="198" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">02  DATA INGESTION ENGINE</text><rect x="856" y="182" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#38BDF8" stroke-width="1" opacity="1.0"/><text x="900.0" y="195.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">IN DEV</text>
+<rect x="544" y="228" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="544" y="228" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="556" y="244" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">NSE Integrated Filing Connector</text><text x="556" y="258" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">contract exists</text>
+<path d="M548 260 V266" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="266" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="544" y="266" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="556" y="282" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">NSE Legacy Filing Connector</text><text x="556" y="296" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">contract exists</text>
+<path d="M548 298 V304" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="304" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="544" y="304" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="556" y="320" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">XBRL / XML Downloader</text><text x="556" y="334" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">raw bytes + checksum</text>
+<path d="M548 336 V342" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="342" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="544" y="342" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="556" y="358" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Filing Metadata Extractor</text><text x="556" y="372" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">date · issuer · URL</text>
+<path d="M548 374 V380" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="380" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="544" y="380" width="3" height="32" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="556" y="396" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Historical Filing Collector</text><text x="556" y="410" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">point-in-time history</text>
+<path d="M548 412 V418" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="418" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="544" y="418" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="556" y="434" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Source Provenance Tracker</text><text x="556" y="448" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">source binding</text>
+<path d="M548 450 V456" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="456" width="400" height="32" rx="7" ry="7" fill="#0E2035" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="544" y="456" width="3" height="32" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="556" y="472" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Country Adapter Registry</text><text x="556" y="486" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">India / US selection</text>
+<rect x="544" y="500" width="400" height="32" rx="8" ry="8" fill="#0E3B35" stroke="#34D399" stroke-width="1.2" opacity="1.0"/>
+<text x="744.0" y="520" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">INGESTION OUTPUTS · raw bytes · metadata · provenance</text>
+<rect x="1008" y="170" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#34D399" stroke-width="1.6" opacity="1.0" filter="url(#agentGlow)"/><rect x="1008" y="170" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#34D399" stroke-width="0.8" opacity="1.0"/><rect x="1008" y="208" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#34D399" stroke-width="0.8" opacity="1.0"/><text x="1024" y="198" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">03  FINANCIAL DATA ENGINEERING</text><rect x="1336" y="182" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#34D399" stroke-width="1" opacity="1.0"/><text x="1380.0" y="195.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">IN DEV</text>
+<text x="1024" y="228" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#34D399" font-weight="700" text-anchor="start" opacity="1.0">Critical layer: trusted facts before intelligence</text>
+<rect x="1024" y="242" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="242" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="261.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">XML / XBRL Parser</text>
+<rect x="1228" y="242" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="242" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="261.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Context &amp; Period Extractor</text>
+<rect x="1024" y="278" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="278" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="297.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Fact Normalizer</text>
+<rect x="1228" y="278" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="278" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="297.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Unit Normalizer</text>
+<rect x="1024" y="314" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="314" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="333.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Taxonomy &amp; Dimension Mapper</text>
+<rect x="1228" y="314" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="314" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="333.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Reporting Period Classifier</text>
+<rect x="1024" y="350" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="350" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="369.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Data Quality Engine</text>
+<rect x="1228" y="350" width="196" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="350" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="369.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Reconciliation Engine</text>
+<rect x="1024" y="392" width="400" height="100" rx="9" ry="9" fill="#0B312D" stroke="#34D399" stroke-width="1.4" opacity="1.0"/>
+<text x="1036" y="410" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#34D399" font-weight="700" text-anchor="start" opacity="1.0">NORMALIZED FINANCIAL FACT</text>
+<rect x="1036" y="417" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1042" y="428" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Company Identifier</text>
+<rect x="1172" y="417" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1178" y="428" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Financial Concept</text>
+<rect x="1308" y="417" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1314" y="428" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Raw Value</text>
+<rect x="1036" y="435" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1042" y="446" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Normalized Value</text>
+<rect x="1172" y="435" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1178" y="446" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Unit</text>
+<rect x="1308" y="435" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1314" y="446" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Reporting Period</text>
+<rect x="1036" y="453" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1042" y="464" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Filing Date</text>
+<rect x="1172" y="453" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1178" y="464" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Context</text>
+<rect x="1308" y="453" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1314" y="464" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Dimensions</text>
+<rect x="1036" y="471" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1042" y="482" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Source Provenance</text>
+<rect x="1172" y="471" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1178" y="482" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Validation Status</text>
+<rect x="1308" y="471" width="130" height="15" rx="4" ry="4" fill="#103E38" stroke="#1E6B5C" stroke-width="0.6" opacity="1.0"/>
+<text x="1314" y="482" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CFF7E8" font-weight="400" text-anchor="start" opacity="1.0">Raw Fact Link</text>
+<rect x="1024" y="498" width="400" height="48" rx="8" ry="8" fill="#36240F" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="5 3" opacity="1.0"/>
+<text x="1036" y="515" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#F59E0B" font-weight="700" text-anchor="start" opacity="1.0">VALIDATION / WARNING PATH — never overwrite</text>
+<text x="1036" y="530" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#FFE3B0" font-weight="400" text-anchor="start" opacity="1.0">missing units · conflicting periods · duplicates</text>
+<text x="1036" y="542" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.4" fill="#FFE3B0" font-weight="400" text-anchor="start" opacity="1.0">standalone/consolidated mismatch · taxonomy inconsistency</text>
+<path d="M1232 496 V492" fill="none" stroke="#F59E0B" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1282" y="224" width="142" height="18" rx="9.0" ry="9.0" fill="#0A2B26" stroke="#34D399" stroke-width="1" opacity="1.0"/><text x="1353.0" y="236.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">ORIGINAL XBRL PRESERVED</text>
+<rect x="1488" y="170" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#1D3552" stroke-width="1.0" opacity="1.0"/><rect x="1488" y="170" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><rect x="1488" y="208" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><text x="1504" y="198" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">04  STORAGE LAYER</text><rect x="1816" y="182" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/><text x="1860.0" y="195.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#7C8DA6" font-weight="700" text-anchor="middle" opacity="1.0">PLANNED</text>
+<rect x="1518" y="228" width="356" height="38" rx="19" ry="19" fill="#131E30" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/>
+<rect x="1518" y="228" width="7" height="38" rx="3.5" ry="3.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/>
+<text x="1534" y="244" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Raw Filing Storage</text>
+<text x="1534" y="257" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">Local files + Parquet</text>
+<rect x="1518" y="274" width="356" height="38" rx="19" ry="19" fill="#131E30" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/>
+<rect x="1518" y="274" width="7" height="38" rx="3.5" ry="3.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/>
+<text x="1534" y="290" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Normalized Financial Facts</text>
+<text x="1534" y="303" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">PostgreSQL</text>
+<rect x="1518" y="320" width="356" height="38" rx="19" ry="19" fill="#131E30" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/>
+<rect x="1518" y="320" width="7" height="38" rx="3.5" ry="3.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/>
+<text x="1534" y="336" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Company &amp; Industry Metadata</text>
+<text x="1534" y="349" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">PostgreSQL</text>
+<rect x="1518" y="366" width="356" height="38" rx="19" ry="19" fill="#131E30" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/>
+<rect x="1518" y="366" width="7" height="38" rx="3.5" ry="3.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/>
+<text x="1534" y="382" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Historical Financial Database</text>
+<text x="1534" y="395" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">versions + restatements</text>
+<rect x="1518" y="412" width="356" height="38" rx="19" ry="19" fill="#131E30" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/>
+<rect x="1518" y="412" width="7" height="38" rx="3.5" ry="3.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/>
+<text x="1534" y="428" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Research Evidence Store</text>
+<text x="1534" y="441" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">citable packages</text>
+<rect x="1518" y="458" width="356" height="38" rx="19" ry="19" fill="#131E30" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/>
+<rect x="1518" y="458" width="7" height="38" rx="3.5" ry="3.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/>
+<text x="1534" y="474" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Agent Analysis Records</text>
+<text x="1534" y="487" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">runs + verdicts</text>
+<rect x="1504" y="504" width="400" height="32" rx="8" ry="8" fill="#101C2D" stroke="#38BDF8" stroke-width="1" opacity="1.0"/>
+<text x="1704.0" y="525" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#38BDF8" font-weight="600" text-anchor="middle" opacity="1.0">PostgreSQL  ·  Parquet  ·  Local File Storage  ·  repository abstraction</text>
+<rect x="48" y="566" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#1D3552" stroke-width="1.0" opacity="1.0"/><rect x="48" y="566" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><rect x="48" y="604" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><text x="64" y="594" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">05  FINANCIAL INTELLIGENCE ENGINE</text><rect x="376" y="578" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#7C8DA6" stroke-width="1" opacity="1.0"/><text x="420.0" y="591.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#7C8DA6" font-weight="700" text-anchor="middle" opacity="1.0">PLANNED</text>
+<text x="64" y="622" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.2" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">Validated inputs only · structured analytical evidence out</text>
+<rect x="64" y="636" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="64" y="636" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="76" y="659.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Ratio Engine</text>
+<rect x="268" y="636" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="268" y="636" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="280" y="659.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Revenue &amp; Profitability Trends</text>
+<rect x="64" y="680" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="64" y="680" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="76" y="703.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Balance Sheet Health</text>
+<rect x="268" y="680" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="268" y="680" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="280" y="703.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Cash Flow Analysis</text>
+<rect x="64" y="724" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="64" y="724" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="76" y="747.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Contradiction Detector</text>
+<rect x="268" y="724" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="268" y="724" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="280" y="747.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Management Credibility</text>
+<rect x="64" y="768" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="64" y="768" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="76" y="791.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Risk Assessment Engine</text>
+<rect x="268" y="768" width="196" height="38" rx="7" ry="7" fill="#101B2B" stroke="#7C8DA6" stroke-width="1.15" stroke-dasharray="4 3" opacity="1.0"/><rect x="268" y="768" width="3" height="38" rx="1.5" ry="1.5" fill="#7C8DA6" stroke="#7C8DA6" stroke-width="0" opacity="1.0"/><text x="280" y="791.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Scenario Simulator</text>
+<rect x="64" y="818" width="400" height="40" rx="8" ry="8" fill="#0E2B45" stroke="#38BDF8" stroke-width="1.2" opacity="1.0"/>
+<text x="264.0" y="835" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">STRUCTURED ANALYTICAL EVIDENCE</text>
+<text x="264.0" y="849" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#9FB0C6" font-weight="400" text-anchor="middle" opacity="1.0">fact IDs · as_of date · citations</text>
+<rect x="528" y="566" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#A78BFA" stroke-width="1.6" opacity="1.0" filter="url(#agentGlow)"/><rect x="528" y="566" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#A78BFA" stroke-width="0.8" opacity="1.0"/><rect x="528" y="604" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#A78BFA" stroke-width="0.8" opacity="1.0"/><text x="544" y="594" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">06  AGENTIC AI DEBATE ENGINE</text><rect x="856" y="578" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#A78BFA" stroke-width="1" opacity="1.0"/><text x="900.0" y="591.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#A78BFA" font-weight="700" text-anchor="middle" opacity="1.0">PLANNED</text>
+<rect x="544" y="620" width="400" height="30" rx="7" ry="7" fill="#241B3D" stroke="#A78BFA" stroke-width="1" opacity="1.0"/>
+<text x="744.0" y="639" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.2" fill="#E9DFFF" font-weight="700" text-anchor="middle" opacity="1.0">AGENT ORCHESTRATOR · execution · delegation · context · tools · tracking</text>
+<rect x="544" y="658" width="400" height="26" rx="7" ry="7" fill="#182548" stroke="#38BDF8" stroke-width="1" opacity="1.0"/>
+<text x="744.0" y="675" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">EVIDENCE RETRIEVAL · same validated evidence for all three agents</text>
+<rect x="544" y="694" width="128" height="150" rx="10" ry="10" fill="#0C3329" stroke="#34D399" stroke-width="1.8" opacity="1.0" filter="url(#agentGlow)"/>
+<rect x="544" y="694" width="128" height="26" rx="10" ry="10" fill="#34D399" stroke="#34D399" stroke-width="0" opacity="0.18"/>
+<text x="608" y="711" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">BULL AGENT</text>
+<text x="554" y="732" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• growth opportunities</text>
+<text x="554" y="751" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• revenue &amp; earnings</text>
+<text x="554" y="770" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• competitive strengths</text>
+<text x="554" y="789" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• margin improvement</text>
+<text x="554" y="808" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• positive thesis + cites</text>
+<path d="M744.0 684 V692" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="680" y="694" width="128" height="150" rx="10" ry="10" fill="#341A20" stroke="#F87171" stroke-width="1.8" opacity="1.0" filter="url(#agentGlow)"/>
+<rect x="680" y="694" width="128" height="26" rx="10" ry="10" fill="#F87171" stroke="#F87171" stroke-width="0" opacity="0.18"/>
+<text x="744" y="711" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#F87171" font-weight="700" text-anchor="middle" opacity="1.0">BEAR AGENT</text>
+<text x="690" y="732" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• financial risks</text>
+<text x="690" y="751" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• declining performance</text>
+<text x="690" y="770" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• challenges assumptions</text>
+<text x="690" y="789" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• debt &amp; cash flow</text>
+<text x="690" y="808" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• governance concerns</text>
+<path d="M744.0 684 V692" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="816" y="694" width="128" height="150" rx="10" ry="10" fill="#261B40" stroke="#A78BFA" stroke-width="1.8" opacity="1.0" filter="url(#agentGlow)"/>
+<rect x="816" y="694" width="128" height="26" rx="10" ry="10" fill="#A78BFA" stroke="#A78BFA" stroke-width="0" opacity="0.18"/>
+<text x="880" y="711" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#A78BFA" font-weight="700" text-anchor="middle" opacity="1.0">JUDGE AGENT</text>
+<text x="826" y="732" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• verifies every claim</text>
+<text x="826" y="751" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• rejects unsupported</text>
+<text x="826" y="770" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• resolves conflicts</text>
+<text x="826" y="789" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• weighs risk &amp; upside</text>
+<text x="826" y="808" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#E6EDF6" font-weight="400" text-anchor="start" opacity="1.0">• balanced verdict</text>
+<path d="M744.0 684 V692" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M608 684 V692" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M880 684 V692" fill="none" stroke="#38BDF8" stroke-width="1" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="854" width="400" height="30" rx="7" ry="7" fill="#1B2340" stroke="#A78BFA" stroke-width="1" opacity="1.0"/>
+<text x="744.0" y="873" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.2" fill="#A78BFA" font-weight="700" text-anchor="middle" opacity="1.0">EVIDENCE-BASED DEBATE · structured claim ledger</text>
+<path d="M608 844 V852" fill="none" stroke="#34D399" stroke-width="1" marker-end="url(#arrowGreen)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M744 844 V852" fill="none" stroke="#F87171" stroke-width="1" marker-end="url(#arrowRed)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M880 852 V844" fill="none" stroke="#A78BFA" stroke-width="1" marker-end="url(#arrowPurple)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="544" y="892" width="400" height="34" rx="7" ry="7" fill="#0B312D" stroke="#34D399" stroke-width="1" opacity="1.0"/>
+<text x="744.0" y="913" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" fill="#34D399" font-weight="700" text-anchor="middle" opacity="1.0">Judge verifies evidence · does not blindly trust either agent</text>
+<rect x="1008" y="566" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#1D3552" stroke-width="1.0" opacity="1.0"/><rect x="1008" y="566" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><rect x="1008" y="604" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><text x="1024" y="594" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">07  RESEARCH OUTPUT &amp; SIMULATION</text><rect x="1336" y="578" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#38BDF8" stroke-width="1" opacity="1.0"/><text x="1380.0" y="591.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">PLANNED</text>
+<rect x="1024" y="624" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="624" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="644.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Bull vs Bear Thesis</text>
+<rect x="1228" y="624" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="624" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="644.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Judge&#x27;s Final Assessment</text>
+<rect x="1024" y="664" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="664" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="684.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Health Score</text>
+<rect x="1228" y="664" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="664" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="684.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Risk Indicators</text>
+<rect x="1024" y="704" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="704" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="724.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Evidence-Backed Claims</text>
+<rect x="1228" y="704" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="704" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="724.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Company Comparison</text>
+<rect x="1024" y="744" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="744" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="764.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">What-If Scenario</text>
+<rect x="1228" y="744" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1228" y="744" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1240" y="764.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Historical Trends</text>
+<rect x="1024" y="784" width="196" height="32" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1024" y="784" width="3" height="32" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1036" y="804.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.8" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Research Report</text>
+<rect x="1024" y="828" width="400" height="42" rx="8" ry="8" fill="#332014" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 3" opacity="1.0"/>
+<text x="1224.0" y="845" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.4" fill="#F59E0B" font-weight="700" text-anchor="middle" opacity="1.0">NO STOCK RECOMMENDATION · NO GUARANTEED RETURNS</text>
+<text x="1224.0" y="859" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#FFE3B0" font-weight="400" text-anchor="middle" opacity="1.0">Every claim cites evidence; caveats and open questions included</text>
+<rect x="1488" y="566" width="432" height="380" rx="14" ry="14" fill="#0B192B" stroke="#1D3552" stroke-width="1.0" opacity="1.0"/><rect x="1488" y="566" width="432" height="44" rx="14" ry="14" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><rect x="1488" y="604" width="432" height="6" rx="0" ry="0" fill="#0F2137" stroke="#1D3552" stroke-width="0.8" opacity="1.0"/><text x="1504" y="594" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#E6EDF6" font-weight="700" text-anchor="start" opacity="1.0">08  USER INTERFACE &amp; API</text><rect x="1816" y="578" width="88" height="20" rx="10.0" ry="10.0" fill="#0A1B2C" stroke="#38BDF8" stroke-width="1" opacity="1.0"/><text x="1860.0" y="591.5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#38BDF8" font-weight="700" text-anchor="middle" opacity="1.0">PLANNED</text>
+<rect x="1504" y="624" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="624" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1516" y="643.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Streamlit Research Dashboard</text>
+<rect x="1504" y="660" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="660" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1516" y="679.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Company Search</text>
+<rect x="1504" y="696" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="696" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1516" y="715.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Statement Explorer</text>
+<rect x="1504" y="732" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#A78BFA" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="732" width="3" height="30" rx="1.5" ry="1.5" fill="#A78BFA" stroke="#A78BFA" stroke-width="0" opacity="1.0"/><text x="1516" y="751.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Bull vs Bear Debate Viewer</text>
+<rect x="1504" y="768" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#34D399" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="768" width="3" height="30" rx="1.5" ry="1.5" fill="#34D399" stroke="#34D399" stroke-width="0" opacity="1.0"/><text x="1516" y="787.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Evidence &amp; Citation Explorer</text>
+<rect x="1504" y="804" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#38BDF8" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="804" width="3" height="30" rx="1.5" ry="1.5" fill="#38BDF8" stroke="#38BDF8" stroke-width="0" opacity="1.0"/><text x="1516" y="823.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Financial Comparison Dashboard</text>
+<rect x="1504" y="840" width="400" height="30" rx="7" ry="7" fill="#0E2035" stroke="#F59E0B" stroke-width="1.15" opacity="1.0"/><rect x="1504" y="840" width="3" height="30" rx="1.5" ry="1.5" fill="#F59E0B" stroke="#F59E0B" stroke-width="0" opacity="1.0"/><text x="1516" y="859.0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#E6EDF6" font-weight="600" text-anchor="start" opacity="1.0">Scenario Simulator</text>
+<rect x="1504" y="890" width="400" height="42" rx="8" ry="8" fill="#1A2440" stroke="#818CF8" stroke-width="1.2" opacity="1.0"/>
+<text x="1704.0" y="907" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#C7D2FE" font-weight="700" text-anchor="middle" opacity="1.0">FASTAPI BACKEND</text>
+<text x="1704.0" y="922" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#9FB0C6" font-weight="400" text-anchor="middle" opacity="1.0">Research API · Company API · Financial Data API</text>
+<path d="M480 326 H524" fill="none" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="502" y="316" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#38BDF8" font-weight="600" text-anchor="middle" opacity="1.0">filings</text>
+<path d="M960 326 H1004" fill="none" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="316" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.2" fill="#38BDF8" font-weight="600" text-anchor="middle" opacity="1.0">raw + metadata</text>
+<path d="M1440 326 H1484" fill="none" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrowGreen)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1462" y="316" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.5" fill="#34D399" font-weight="600" text-anchor="middle" opacity="1.0">facts</text>
+<path d="M1704 550 V558 H744 V562" fill="none" stroke="#34D399" stroke-width="1.4" marker-end="url(#arrowGreen)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M264 558 V562" fill="none" stroke="#38BDF8" stroke-width="1.2" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1180" y="550" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#34D399" font-weight="600" text-anchor="start" opacity="1.0">validated evidence bus · point-in-time</text>
+<path d="M480 760 H524" fill="none" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrowPurple)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="502" y="750" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#A78BFA" font-weight="600" text-anchor="middle" opacity="1.0">evidence</text>
+<path d="M960 760 H1004" fill="none" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrowPurple)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="750" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#A78BFA" font-weight="600" text-anchor="middle" opacity="1.0">claims</text>
+<path d="M1440 760 H1484" fill="none" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowBlue)" opacity="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1462" y="750" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.3" fill="#38BDF8" font-weight="600" text-anchor="middle" opacity="1.0">report</text>
+<rect x="48" y="962" width="1824" height="66" rx="12" ry="12" fill="#0B1524" stroke="#1D3552" stroke-width="1" opacity="1.0"/>
+<text x="64" y="980" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#9FB0C6" font-weight="700" text-anchor="start" opacity="1.0">CROSS-CUTTING · SPANS ALL LAYERS</text>
+<rect x="64" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="186.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Data Provenance &amp; Traceability</text>
+<path d="M186.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="320" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="442.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Explainability &amp; Citations</text>
+<path d="M442.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="576" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="698.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Logging &amp; Monitoring</text>
+<path d="M698.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="832" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="954.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Configuration Management</text>
+<path d="M954.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1088" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="1210.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Security &amp; Secrets</text>
+<path d="M1210.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1344" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="1466.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Historical Versioning</text>
+<path d="M1466.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1600" y="990" width="244" height="28" rx="8" ry="8" fill="#141F30" stroke="#7C8DA6" stroke-width="1" stroke-dasharray="3 3" opacity="1.0"/>
+<text x="1722.0" y="1008" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="8.8" fill="#CBD5E1" font-weight="600" text-anchor="middle" opacity="1.0">Look-Ahead Bias Prevention</text>
+<path d="M1722.0 990 V974" fill="none" stroke="#7C8DA6" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="1046" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" fill="#38BDF8" font-weight="600" text-anchor="start" opacity="1.0">PROPOSED STACK: Python · Pandas · NumPy · NSE/XBRL/XML/RBI · PostgreSQL · Parquet · FastAPI · Ollama · scikit-learn · XGBoost · Streamlit · Git/GitHub · VS Code · Colab</text>
+<text x="48" y="1062" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9.5" fill="#9FB0C6" font-weight="400" text-anchor="start" opacity="1.0">Architecture demonstration · statuses reflect current repository: scaffold + contracts → in development → planned</text>
+<text x="1872" y="1062" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" fill="#7C8DA6" font-weight="400" text-anchor="end" opacity="1.0">docs/architecture/architecture-overview.svg</text>
+</svg>
+</div><div id="hint">Wheel: zoom · Drag: pan · Fit: reset view</div></div>
+<script>
+(function () {
+  const viewport = document.getElementById('viewport');
+  const canvas = document.getElementById('canvas');
+  const label = document.getElementById('scale');
+  const svg = canvas.querySelector('svg');
+  const BASE_W = 1920, BASE_H = 1080;
+  let scale = 1, tx = 0, ty = 0, dragging = false, lastX = 0, lastY = 0;
+
+  function apply() {
+    canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    label.textContent = Math.round(scale * 100) + '%';
+  }
+  function fit() {
+    const r = viewport.getBoundingClientRect();
+    scale = Math.min(r.width / BASE_W, r.height / BASE_H) * 0.97;
+    tx = (r.width - BASE_W * scale) / 2;
+    ty = (r.height - BASE_H * scale) / 2;
+    apply();
+  }
+  function zoom(factor, cx, cy) {
+    const old = scale;
+    scale = Math.min(3.5, Math.max(0.25, scale * factor));
+    tx = cx - (cx - tx) * (scale / old);
+    ty = cy - (cy - ty) * (scale / old);
+    apply();
+  }
+  viewport.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    const r = viewport.getBoundingClientRect();
+    zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  viewport.addEventListener('pointerdown', function (e) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    viewport.classList.add('dragging'); viewport.setPointerCapture(e.pointerId);
+  });
+  viewport.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    tx += e.clientX - lastX; ty += e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY; apply();
+  });
+  viewport.addEventListener('pointerup', function (e) {
+    dragging = false; viewport.classList.remove('dragging');
+    if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
+  });
+  viewport.addEventListener('pointercancel', function () { dragging = false; viewport.classList.remove('dragging'); });
+  document.getElementById('in').addEventListener('click', function () {
+    const r = viewport.getBoundingClientRect(); zoom(1.18, r.width / 2, r.height / 2);
+  });
+  document.getElementById('out').addEventListener('click', function () {
+    const r = viewport.getBoundingClientRect(); zoom(1 / 1.18, r.width / 2, r.height / 2);
+  });
+  document.getElementById('fit').addEventListener('click', fit);
+  window.addEventListener('resize', fit);
+  svg.setAttribute('width', BASE_W); svg.setAttribute('height', BASE_H);
+  fit();
+})();
+</script>
+</body>
+</html>

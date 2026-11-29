@@ -1,0 +1,327 @@
+%% Bull vs Bear AI — Professional System Architecture
+%% Editable Mermaid source. Status: PROTOTYPED = scaffold/contracts only; IN DEV = designed, not implemented; PLANNED = future.
+flowchart LR
+  %% ---------------------------------------------------------------------------
+  %% 01 FINANCIAL DATA SOURCES
+  %% ---------------------------------------------------------------------------
+  subgraph L1["01 · FINANCIAL DATA SOURCES<br/><small>Country-Specific Data Adapters | India First | US-Ready Architecture</small>"]
+    direction TB
+    S1["NSE Integrated<br/>Financial Filings"]:::proto
+    S2["NSE Legacy<br/>Financial Results"]:::proto
+    S3["Corporate<br/>XBRL / XML Disclosures"]:::proto
+    S4["Company<br/>Annual Reports"]:::planned
+    S5["Company<br/>Quarterly Results"]:::planned
+    S6["RBI Financial &amp;<br/>Economic Data"]:::planned
+  end
+
+  subgraph L1F["FUTURE MARKET EXPANSION · PLANNED"]
+    direction TB
+    F1["SEC EDGAR<br/>United States"]:::planned
+    F2["International Financial<br/>Data Providers"]:::planned
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 02 DATA INGESTION ENGINE
+  %% ---------------------------------------------------------------------------
+  subgraph L2["02 · DATA INGESTION ENGINE"]
+    direction TB
+    I1["NSE Integrated<br/>Filing Connector"]:::dev
+    I2["NSE Legacy<br/>Filing Connector"]:::dev
+    I3["XBRL / XML<br/>Downloader"]:::dev
+    I4["Filing Metadata<br/>Extractor"]:::dev
+    I5["Historical Filing<br/>Collector"]:::planned
+    I6["Source Provenance<br/>Tracker"]:::dev
+    I7["Country Adapter<br/>Registry · India / US"]:::planned
+    IOUT["Ingestion Outputs<br/>raw bytes · metadata · provenance"]:::dev
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 03 FINANCIAL DATA ENGINEERING — CRITICAL LAYER
+  %% ---------------------------------------------------------------------------
+  subgraph L3["03 · FINANCIAL DATA ENGINEERING · CRITICAL LAYER"]
+    direction TB
+    E1["XML / XBRL Parser"]:::dev
+    E2["Context &amp; Period<br/>Extractor"]:::dev
+    E3["Financial Fact<br/>Normalizer"]:::dev
+    E4["Unit Normalizer"]:::dev
+    E5["Taxonomy &amp; Dimension<br/>Mapper"]:::dev
+    E6["Reporting Period<br/>Classifier"]:::dev
+    E7["Financial Data<br/>Quality Engine"]:::dev
+    E8["Reconciliation<br/>Engine"]:::dev
+    FACT[("Normalized Financial Fact<br/>company_id · financial_concept · raw_value<br/>normalized_value · unit · reporting_period<br/>filing_date · context · dimensions<br/>source_provenance · validation_status")]:::fact
+    WARN["Validation Warning Path<br/>missing units · conflicting periods<br/>duplicate facts · standalone/consolidated<br/>mismatch · taxonomy inconsistency"]:::warn
+    RAW["ORIGINAL XBRL FACTS &amp; CONTEXTS<br/>PRESERVED · IMMUTABLE"]:::fact
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 04 STORAGE LAYER
+  %% ---------------------------------------------------------------------------
+  subgraph L4["04 · STORAGE LAYER · PostgreSQL / Parquet / Local Files"]
+    direction TB
+    DB1[("Raw Filing Storage")]:::store
+    DB2[("Normalized<br/>Financial Facts")]:::store
+    DB3[("Company &amp; Industry<br/>Metadata")]:::store
+    DB4[("Historical Financial<br/>Database")]:::store
+    DB5[("Research Evidence<br/>Store")]:::store
+    DB6[("Agent Analysis<br/>Records")]:::store
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 05 FINANCIAL INTELLIGENCE ENGINE
+  %% ---------------------------------------------------------------------------
+  subgraph L5["05 · FINANCIAL INTELLIGENCE ENGINE · VALIDATED INPUTS ONLY"]
+    direction TB
+    N1["Financial Ratio Engine"]:::planned
+    N2["Revenue &amp; Profitability<br/>Trend Analysis"]:::planned
+    N3["Balance Sheet<br/>Health Analysis"]:::planned
+    N4["Cash Flow Analysis"]:::planned
+    N5["Financial Contradiction<br/>Detector"]:::planned
+    N6["Management Credibility<br/>Tracker"]:::planned
+    N7["Risk Assessment Engine"]:::planned
+    N8["Financial Scenario<br/>Simulator"]:::planned
+    INT["Structured Analytical Evidence<br/>fact IDs · as_of · citations"]:::dev
+    ML["Scikit-learn · XGBoost<br/>planned ML experiments"]:::planned
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 06 AGENTIC AI DEBATE ENGINE — CENTERPIECE
+  %% ---------------------------------------------------------------------------
+  subgraph L6["06 · AGENTIC AI DEBATE ENGINE · SPECIALIZED REASONING OVER STRUCTURED EVIDENCE"]
+    direction TB
+    ORCH["Agent Orchestrator<br/>execution · delegation · shared context<br/>tool access · tracking · report assembly"]:::orch
+    LLM["Local open-weight LLM via Ollama<br/>planned runtime · no paid API"]:::planned
+    EV["Evidence Retrieval<br/>same validated evidence for all agents"]:::orch
+    BULL["BULL AGENT<br/>growth · revenue &amp; earnings<br/>competitive strength · margins<br/>positive thesis + citations"]:::bull
+    BEAR["BEAR AGENT<br/>risk · declining performance<br/>debt &amp; cash flow · governance<br/>negative thesis + challenge"]:::bear
+    DEBATE["Evidence-Based Debate<br/>structured claim ledger"]:::orch
+    JUDGE["JUDGE AGENT<br/>verify claims · reject unsupported<br/>resolve conflicts · balanced verdict"]:::judge
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 07 RESEARCH OUTPUT & SIMULATION
+  %% ---------------------------------------------------------------------------
+  subgraph L7["07 · RESEARCH OUTPUT &amp; SIMULATION · NO RECOMMENDATIONS OR GUARANTEED RETURNS"]
+    direction TB
+    O1["Bull vs Bear<br/>Investment Thesis"]:::out
+    O2["Judge's Final<br/>Assessment"]:::out
+    O3["Financial Health Score"]:::out
+    O4["Risk Indicators"]:::out
+    O5["Evidence-Backed<br/>Financial Claims"]:::out
+    O6["Company Comparison"]:::out
+    O7["What-If<br/>Scenario Analysis"]:::out
+    O8["Historical<br/>Trend Analysis"]:::out
+    O9["Research Report<br/>citations · caveats · open questions"]:::out
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% 08 USER INTERFACE & API
+  %% ---------------------------------------------------------------------------
+  subgraph L8["08 · USER INTERFACE &amp; API"]
+    direction TB
+    U1["Streamlit<br/>Research Dashboard"]:::ui
+    U2["Company Search"]:::ui
+    U3["Financial Statement<br/>Explorer"]:::ui
+    U4["Bull vs Bear<br/>Debate Viewer"]:::ui
+    U5["Evidence &amp; Citation<br/>Explorer"]:::ui
+    U6["Financial Comparison<br/>Dashboard"]:::ui
+    U7["Scenario Simulator"]:::ui
+    API["FastAPI<br/>Research API · Company API<br/>Financial Data API"]:::api
+    DEV["Python · Pandas · NumPy · Git/GitHub<br/>VS Code · Google Colab · development stack"]:::planned
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% CROSS-CUTTING CONCERNS
+  %% ---------------------------------------------------------------------------
+  subgraph X["CROSS-CUTTING CONCERNS · SPAN ALL LAYERS"]
+    direction LR
+    X1["Data Provenance &amp;<br/>Traceability"]:::cross
+    X2["Explainability &amp;<br/>Evidence Citations"]:::cross
+    X3["Logging &amp;<br/>Monitoring"]:::cross
+    X4["Configuration<br/>Management"]:::cross
+    X5["Security &amp;<br/>Secrets Management"]:::cross
+    X6["Historical Data<br/>Versioning"]:::cross
+    X7["Backtesting &amp;<br/>Look-Ahead Bias Prevention"]:::cross
+  end
+
+  %% ---------------------------------------------------------------------------
+  %% STATUS LEGEND
+  %% ---------------------------------------------------------------------------
+  subgraph LEG["STATUS LEGEND"]
+    direction LR
+    LG1["IMPLEMENTED / PROTOTYPED<br/>scaffold + contracts only"]:::proto
+    LG2["IN DEVELOPMENT<br/>designed, not implemented"]:::dev
+    LG3["PLANNED<br/>not started"]:::planned
+    LG4["WARNING / CONFLICT PATH"]:::warn
+    LG5["AI AGENT · SPECIALIZED"]:::judge
+    LG1 ~~~ LG2
+    LG2 ~~~ LG3
+    LG3 ~~~ LG4
+    LG4 ~~~ LG5
+  end
+
+  %% ===========================================================================
+  %% DATA FLOWS — LAYER 1 -> 2
+  %% ===========================================================================
+  S1 -->|"integrated filing"| I1
+  S2 -->|"legacy result"| I2
+  S3 -->|"XBRL document"| I3
+  S4 -->|"annual disclosure"| I5
+  S5 -->|"quarterly disclosure"| I5
+  S6 -->|"macro context"| I5
+  F1 -->|"separate US adapter"| I7
+  F2 -->|"separate provider"| I7
+  I1 --> IOUT
+  I2 --> IOUT
+  I3 --> IOUT
+  I4 --> IOUT
+  I5 --> IOUT
+  I6 --> IOUT
+  I7 --> IOUT
+
+  %% ===========================================================================
+  %% DATA FLOWS — LAYER 2 -> 3
+  %% ===========================================================================
+  IOUT -->|"raw bytes + metadata"| E1
+  IOUT -.->|"provenance"| RAW
+  E1 --> E2
+  E2 --> E3
+  E3 --> E4
+  E4 --> E5
+  E5 --> E6
+  E6 --> E7
+  E7 --> E8
+  E8 --> FACT
+  RAW -.->|"linked original, never overwritten"| FACT
+  E2 -.-> WARN
+  E4 -.-> WARN
+  E6 -.-> WARN
+  E7 -.-> WARN
+  E8 -.-> WARN
+  WARN -.->|"sets validation_status"| FACT
+
+  %% ===========================================================================
+  %% DATA FLOWS — LAYER 3 -> 4 -> 5
+  %% ===========================================================================
+  IOUT -.->|"immutable copy"| DB1
+  FACT --> DB2
+  IOUT -.-> DB3
+  FACT -.->|"versions + restatements"| DB4
+  E8 -.->|"conflict records"| DB4
+  DB2 --> INT
+  DB4 --> INT
+  DB3 --> INT
+  N1 --> INT
+  N2 --> INT
+  N3 --> INT
+  N4 --> INT
+  N5 --> INT
+  N6 --> INT
+  N7 --> INT
+  N8 --> INT
+  INT --> ML
+  ML --> N8
+
+  %% ===========================================================================
+  %% DATA FLOWS — LAYER 5 -> 6 (AGENTIC CORE)
+  %% ===========================================================================
+  INT -->|"structured analytical evidence"| EV
+  DB5 -->|"citable evidence"| EV
+  DB6 -->|"prior runs"| ORCH
+  ORCH --> EV
+  ORCH --> LLM
+  LLM --> BULL
+  LLM --> BEAR
+  LLM --> JUDGE
+  ORCH --> BULL
+  ORCH --> BEAR
+  ORCH --> JUDGE
+  EV -->|"same evidence package"| BULL
+  EV -->|"same evidence package"| BEAR
+  EV -->|"original evidence for verification"| JUDGE
+  BULL -->|"positive thesis"| DEBATE
+  BEAR -->|"negative thesis / rebuttal"| DEBATE
+  DEBATE -->|"shared claims"| BULL
+  DEBATE -->|"shared claims"| BEAR
+  DEBATE -->|"claim ledger + citations"| JUDGE
+  BULL -.->|"claims"| X2
+  BEAR -.->|"claims"| X2
+  JUDGE -.->|"verdict citations"| X2
+
+  %% ===========================================================================
+  %% DATA FLOWS — LAYER 6 -> 7 -> 8
+  %% ===========================================================================
+  BULL --> O1
+  BEAR --> O1
+  JUDGE --> O2
+  N3 --> O3
+  N5 --> O4
+  N7 --> O4
+  N6 --> O5
+  EV --> O5
+  DB3 --> O6
+  N8 --> O7
+  N2 --> O8
+  JUDGE --> O9
+  ORCH --> O9
+  O1 --> API
+  O2 --> API
+  O3 --> API
+  O4 --> API
+  O5 --> API
+  O6 --> API
+  O7 --> API
+  O8 --> API
+  O9 --> API
+  API --> U1
+  API -.-> DEV
+  U1 --> U2
+  U1 --> U3
+  U1 --> U4
+  U1 --> U5
+  U1 --> U6
+  U1 --> U7
+  U4 -.-> O1
+  U5 -.-> O5
+
+  %% ===========================================================================
+  %% CROSS-CUTTING FLOWS
+  %% ===========================================================================
+  IOUT -.-> X1
+  FACT -.-> X1
+  X1 -.-> EV
+  X1 -.-> O5
+  X2 -.-> JUDGE
+  X2 -.-> U5
+  I1 -.-> X3
+  E7 -.-> X3
+  ORCH -.-> X3
+  X4 -.-> I7
+  X4 -.-> ORCH
+  API -.-> X5
+  DB2 -.-> X5
+  DB4 -.-> X6
+  X6 -.-> DB5
+  DB4 -.-> X7
+  X7 -.-> N2
+  X7 -.-> N8
+
+  %% ===========================================================================
+  %% STATUS STYLES
+  %% ===========================================================================
+  classDef proto fill:#0E3B35,stroke:#34D399,stroke-width:1.4px,color:#D8FFF1;
+  classDef dev fill:#102A47,stroke:#38BDF8,stroke-width:1.4px,color:#DCEEFF;
+  classDef planned fill:#162334,stroke:#64748B,stroke-width:1.2px,stroke-dasharray:4 3,color:#B6C4D4;
+  classDef fact fill:#0B3A34,stroke:#34D399,stroke-width:2px,color:#E8FFF7;
+  classDef warn fill:#3A2418,stroke:#F59E0B,stroke-width:1.6px,stroke-dasharray:5 3,color:#FFE8C2;
+  classDef store fill:#1B2537,stroke:#7C8DA6,stroke-width:1.2px,color:#D7E1EF;
+  classDef bull fill:#0E3B2E,stroke:#34D399,stroke-width:2.4px,color:#E8FFF6;
+  classDef bear fill:#3A1D24,stroke:#F87171,stroke-width:2.4px,color:#FFE4E6;
+  classDef judge fill:#2B1F49,stroke:#A78BFA,stroke-width:2.4px,color:#F1EAFF;
+  classDef orch fill:#241B3D,stroke:#A78BFA,stroke-width:1.6px,color:#E9DFFF;
+  classDef out fill:#142B3D,stroke:#7DD3FC,stroke-width:1.2px,color:#E0F2FE;
+  classDef ui fill:#16263A,stroke:#60A5FA,stroke-width:1.2px,color:#DBEAFE;
+  classDef api fill:#1A2440,stroke:#818CF8,stroke-width:1.2px,color:#E0E7FF;
+  classDef cross fill:#222B3A,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:3 3,color:#CBD5E1;
+
+  classDef layer fill:#0B192B,stroke:#1E3A5F,stroke-width:1px,color:#E2E8F0;
+  class L1,L1F,L2,L3,L4,L5,L6,L7,L8,X,LEG layer;
